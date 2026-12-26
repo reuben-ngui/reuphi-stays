@@ -20,7 +20,7 @@ table{width:100%;border-collapse:collapse;background:#fff}td,th{padding:8px;bord
 </style></head><body><div id="app">Loading…</div><dialog id="dlg"></dialog><div id="wa" class="wa"></div>
 <script>
 // Paste your Supabase project URL and anon (public) key here. Blank = demo mode.
-const URL_='', KEY='';
+const URL_='https://voolhkeaowjuipvgfzdj.supabase.co', KEY='sb_publishable_DJlk7uajSJ9-XDAjs7poQQ_6tkI2V7R';
 const sb=URL_&&KEY?supabase.createClient(URL_,KEY):null;
 const $=s=>document.querySelector(s), E=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const money=n=>'KSh '+Number(n||0).toLocaleString(), today=new Date().toLocaleDateString('en-CA');
