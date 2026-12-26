@@ -1,0 +1,103 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reuphi Stays | Serviced apartments in Nairobi</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{--k:#12100c;--g:#e9b94d;--c:#fbf6ee;--f:Georgia,serif}
+*{box-sizing:border-box}body{margin:0;background:var(--c);color:var(--k);font:15px/1.5 system-ui,sans-serif}
+h1,h2,h3{font-family:var(--f);margin:.3em 0}a{color:inherit;text-decoration:none}img{max-width:100%}
+header,footer,.side{background:var(--k);color:#fff;padding:12px 5%;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+header b{font:700 22px var(--f);color:var(--g);margin-right:auto}
+.b,button{background:var(--g);color:#12100c;border:0;border-radius:7px;padding:9px 15px;font-weight:600;cursor:pointer;display:inline-block}
+.hero{min-height:420px;padding:70px 5%;color:#fff;background:linear-gradient(90deg,#000d,#0004),var(--h,linear-gradient(#5a4526,#221a10)) center/cover}
+.hero h1{font-size:clamp(34px,6vw,60px)}.hero p{max-width:450px}
+section{padding:30px 5%}.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{background:#fff;border-radius:10px;padding:12px;box-shadow:0 2px 10px #0001;color:#12100c}
+.ph{height:170px;width:100%;object-fit:cover;background:#cbb894;border-radius:7px}
+form,.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end}label{display:grid;font-size:12px;flex:1 1 150px}
+input,select,textarea{font:inherit;padding:8px;border:1px solid #cbbd9f;border-radius:6px;width:100%}
+dialog{border:0;border-radius:12px;width:min(640px,94vw);padding:20px;background:#fff;color:#12100c}
+.wa{position:fixed;right:16px;bottom:16px;text-align:right}.wa a,.g{background:#25d366;color:#062b14}.wa a{display:block;margin:6px;padding:9px 14px;border-radius:30px}
+table{width:100%;border-collapse:collapse;background:#fff}td,th{padding:8px;border-bottom:1px solid #eee;text-align:left}.scroll{overflow:auto}
+</style></head><body><div id="app">Loading…</div><dialog id="dlg"></dialog><div id="wa" class="wa"></div>
+<script>
+// Paste your Supabase project URL and anon (public) key here. Blank = demo mode.
+const URL_='', KEY='';
+const sb=URL_&&KEY?supabase.createClient(URL_,KEY):null;
+const $=s=>document.querySelector(s), E=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const money=n=>'KSh '+Number(n||0).toLocaleString(), today=new Date().toLocaleDateString('en-CA');
+const DEF={name:'REUPHI STAYS',tag:'Stay Beautiful. Feel at Home.',intro:'Luxury and affordable serviced apartments in the heart of Nairobi.',hero:'',logo:'',gold:'#e9b94d',dark:'#12100c',font:'Georgia',phone:'0729751982',wa1:'0729751982',wa2:'0797282413',email:'',offer:'',about:'Luxurious and affordable, fully furnished apartments in prime Nairobi locations, with dedicated support.'};
+let S=DEF,P=[],B=[],admin=false,tab='Dashboard',filter={},busy=[];
+const demo=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage['r_'+k]||'null');localStorage['r_'+k]=JSON.stringify(v)}catch(e){alert('Browser storage is full. Use smaller photos.')}};
+const ok=r=>{if(r.error)throw r.error;return r.data};
+async function load(){
+ if(sb){P=ok(await sb.from('properties').select('*').order('price'));S={...DEF,...ok(await sb.from('settings').select('data').single()).data};B=admin?ok(await sb.from('bookings').select('*').order('created_at',{ascending:false})):[]}
+ else{P=demo('p')||[['Executive One Bedroom','Kilimani',6000,1,2,'Popular'],['Deluxe Studio Apartment','Kileleshwa',5000,0,2,'Best Value'],['Premium Two Bedroom','Westlands',8500,2,4,'']].map((a,i)=>({id:'demo'+i,name:a[0],location:a[1],price:a[2],beds:a[3],baths:1,guests:a[4],label:a[5],photos:[],description:'Sample listing. Edit me in Admin.',amenities:'Wi-Fi, Kitchen, Parking',active:true}));S={...DEF,...demo('s')};B=demo('b')||[]}
+}
+async function save(t,row){
+ if(sb){t=='settings'?ok(await sb.from(t).upsert({id:1,data:row})):ok(await sb.from(t).upsert(row));return}
+ if(t=='settings')return demo('s',row);
+ const k=t=='properties'?'p':'b',L=k=='p'?P:B,i=L.findIndex(x=>x.id==row.id);i<0?L.unshift(row):L[i]=row;demo(k,L)}
+async function upload(file){
+ if(!file.type.startsWith('image/')||file.size>(sb?5e6:5e5))throw Error('Choose an image under '+(sb?'5 MB':'500 KB (demo limit)'));
+ if(sb){const n=crypto.randomUUID()+'.'+file.name.split('.').pop();ok(await sb.storage.from('photos').upload(n,file));return sb.storage.from('photos').getPublicUrl(n).data.publicUrl}
+ return new Promise(r=>{const f=new FileReader;f.onload=()=>r(f.result);f.readAsDataURL(file)})}
+const wa=(n,msg)=>'https://wa.me/254'+String(n).replace(/\D/g,'').replace(/^(254|0)/,'')+'?text='+encodeURIComponent(msg||'Hello Reuphi Stays, I have an enquiry.');
+const ask=p=>`Hello Reuphi Stays, I am interested in booking ${p.name}. Kindly share availability, rates and booking requirements. ${location.href.split('#')[0]}#a-${p.id}`;
+const waBtns=m=>[S.wa1,S.wa2].map(n=>`<a class="b g" target="_blank" href="${E(wa(n,m))}">WhatsApp ${E(n)}</a>`).join(' ');
+const pic=(u,c='ph')=>u?`<img class="${c}" src="${E(u)}" alt="">`:`<div class="${c}"></div>`;
+const field=(n,l,v='',t='text',x='required')=>`<label>${l}<input name="${n}" type="${t}" value="${E(v)}" ${x}></label>`;
+const area=(n,l,v)=>`<label style="flex-basis:100%">${l}<textarea name="${n}">${E(v)}</textarea></label>`;
+function open_(h){$('#dlg').innerHTML=`<button onclick="dlg.close()">Close</button>${h}`;dlg.open||dlg.showModal()}
+function render(){
+ const r=document.documentElement.style;r.setProperty('--g',S.gold);r.setProperty('--k',S.dark);r.setProperty('--f',S.font+',serif');r.setProperty('--h',S.hero?`url("${S.hero}")`:'linear-gradient(#5a4526,#221a10)');
+ location.hash=='#admin'?adminView():site();
+ const m=location.hash.match(/^#a-(.+)/);if(m)view(m[1])}
+function site(){
+ const list=P.filter(p=>p.active&&!busy.includes(p.id)&&(!filter.location||p.location==filter.location)&&(!filter.guests||p.guests>=filter.guests)&&(!filter.max||p.price<=filter.max)&&(!filter.beds||p.beds==filter.beds));
+ $('#wa').innerHTML=`<details><summary class="b g">Chat on WhatsApp</summary>${[S.wa1,S.wa2].map(n=>`<a target="_blank" href="${E(wa(n))}">${E(n)}</a>`).join('')}</details>`;
+ $('#app').innerHTML=`<header><b>${S.logo?`<img src="${E(S.logo)}" height="40" alt=""> `:'⌂ '}${E(S.name)}</b>${[['top','Home'],['apts','Our apartments'],['about','About us'],['contact','Contact us']].map(x=>`<a href="javascript:void($('#${x[0]}').scrollIntoView())">${x[1]}</a>`).join('')}<a class="b" href="javascript:void($('#apts').scrollIntoView())">Book a stay</a></header>
+ <div class="hero" id="top"><h1>${E(S.name)}</h1><h2 style="color:var(--g)">${E(S.tag)}</h2><p>${E(S.intro)}</p><a class="b" href="javascript:void($('#apts').scrollIntoView())">Explore our apartments</a><p>Premium comfort, secure and safe, prime locations, 24/7 guest support</p></div>
+ ${S.offer?`<section class="card"><h2>Special offer</h2>${E(S.offer)}</section>`:''}
+ <section><form class="card" onsubmit="search(event)">${field('a','Check-in',filter.a,'date',`min="${today}" required`)}${field('z','Check-out',filter.z,'date',`min="${today}" required`)}${field('guests','Guests',filter.guests||1,'number','min="1"')}<label>Location<select name="location"><option value="">Any</option>${[...new Set(P.map(p=>p.location))].map(l=>`<option ${l==filter.location?'selected':''}>${E(l)}</option>`).join('')}</select></label>${field('max','Max price per night',filter.max,'number','')}${field('beds','Bedrooms',filter.beds,'number','min="0"')}<label>Payment<select><option>M-Pesa (arranged on WhatsApp)</option><option>Cash</option></select></label><button>Search availability</button></form></section>
+ <section id="apts"><h2>Our apartments</h2><div class="grid">${list.map(p=>`<div class="card">${pic(p.photos[0])}<small>${E(p.label)}</small><h3>${E(p.name)}</h3><div>${E(p.location)}, Nairobi. ${p.beds||'Studio'} ${p.beds?'bed':''}, up to ${p.guests} guests</div><h3>${money(p.price)} <small>per night</small></h3><button onclick="view('${p.id}')">View details and book</button> <a class="b g" target="_blank" href="${E(wa(S.wa1,ask(p)))}">WhatsApp</a></div>`).join('')||'<p>No apartments match. Try other dates or filters.</p>'}</div></section>
+ <section id="about"><h2>Why choose Reuphi Stays?</h2><p>${E(S.about)}</p></section>
+ <section id="contact"><h2>Contact us</h2>${waBtns()}<p>Phone ${E(S.phone)} ${E(S.email)}<br>Nairobi, Kenya</p></section>
+ <footer><span>${E(S.name)}. ${E(S.tag)}</span><a href="#admin">Owner login</a></footer>`}
+async function free(a,z){if(z<=a)throw Error('Check-out must be after check-in.');
+ return sb?ok(await sb.rpc('booked',{a,z})):B.filter(b=>['Confirmed','Checked In'].includes(b.status)&&b.check_in<z&&b.check_out>a).map(b=>b.property_id)}
+async function search(e){e.preventDefault();filter=Object.fromEntries(new FormData(e.target));busy=await free(filter.a,filter.z);render();$('#apts').scrollIntoView()}
+function view(id){const p=P.find(x=>x.id==id&&x.active);if(!p)return;
+ open_(`<h2>${E(p.name)}</h2><div class="grid">${(p.photos.length?p.photos:['']).map(u=>pic(u)).join('')}</div><p>${E(p.description)}</p><p>${p.beds} bedrooms, ${p.baths} bathrooms, ${p.guests} guests<br>${E(p.amenities)}</p><a target="_blank" href="https://maps.google.com/?q=${encodeURIComponent(p.location+', Nairobi')}">Open ${E(p.location)} on the map</a>
+ <h3>Request a booking</h3><form onsubmit="book(event,'${p.id}')">${field('guest','Full name')}${field('phone','Phone','','tel')}${field('email','Email','','email')}${field('check_in','Check-in',filter.a,'date',`min="${today}" required`)}${field('check_out','Check-out',filter.z,'date',`min="${today}" required`)}${field('guests','Guests',1,'number',`min="1" max="${p.guests}" required`)}<button>Send booking request</button></form><p>${waBtns(ask(p))}</p>`)}
+async function book(e,id){e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),p=P.find(x=>x.id==id);
+ try{if((await free(f.check_in,f.check_out)).includes(p.id))throw Error('Those dates are taken. Choose other dates.');
+ const n=(new Date(f.check_out)-new Date(f.check_in))/864e5,row={...f,guests:+f.guests,id:crypto.randomUUID(),ref:'RS-'+crypto.randomUUID().slice(0,6).toUpperCase(),property_id:p.id,total:quote(p,n,f.check_in),paid:0,status:'Pending'};
+ sb?ok(await sb.from('bookings').insert(row)):await save('bookings',row);
+ open_(`<h2>Request received</h2><p>Reference <b>${row.ref}</b>. ${n} nights, ${money(row.total)}. It is pending until the owners confirm it and your payment.</p>${waBtns(`Hello, my booking reference is ${row.ref} for ${p.name}. How do I pay?`)}`)}catch(x){alert(x.message)}}
+function adminView(){$('#wa').innerHTML='';
+ if(!admin)return $('#app').innerHTML=`<section class="card" style="max-width:420px;margin:60px auto"><h2>Owner login</h2>${sb?'':'<p>Demo mode: no password, and changes stay in this browser only.</p>'}<form onsubmit="login(event)">${sb?field('email','Email','','email')+field('password','Password','','password'):''}<button>Log in</button></form><a href="#">Back to website</a></section>`;
+ const live=B.filter(b=>b.status!='Cancelled'),sum=f=>live.reduce((s,b)=>s+f(b),0),act=P.filter(p=>p.active),now=new Date,m0=Date.UTC(now.getFullYear(),now.getMonth(),1),m1=Date.UTC(now.getFullYear(),now.getMonth()+1,1);
+ const nights=sum(b=>['Pending'].includes(b.status)?0:Math.max(0,Math.min(m1,Date.parse(b.check_out))-Math.max(m0,Date.parse(b.check_in)))/864e5);
+ const stats=[['Total bookings',B.length],['Pending',B.filter(b=>b.status=='Pending').length],['Money received',money(sum(b=>+b.paid))],['Outstanding',money(sum(b=>b.total-b.paid))],['Occupancy this month',Math.round(nights/(act.length*(m1-m0)/864e5||1)*100)+'%'],['Active properties',act.length]];
+ const body={Dashboard:`<div class="grid">${stats.map(s=>`<div class="card">${s[0]}<h2>${s[1]}</h2></div>`).join('')}</div>`,
+ Bookings:`<button onclick="csv()">Download report (CSV)</button><div class="scroll"><table><tr><th>Guest</th><th>Apartment and dates</th><th>Total</th><th>Paid (KSh)</th><th>Status</th></tr>${B.map(b=>`<tr><td>${E(b.guest)}<br>${E(b.phone)}<br>${E(b.ref)}</td><td>${E(P.find(p=>p.id==b.property_id)?.name)}<br>${E(b.check_in)} to ${E(b.check_out)}</td><td>${money(b.total)}</td><td><input type="number" min="0" value="${+b.paid}" onchange="upd('${b.id}','paid',+this.value)"></td><td><select onchange="upd('${b.id}','status',this.value)">${['Pending','Confirmed','Checked In','Checked Out','Cancelled'].map(s=>`<option ${s==b.status?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')||'<tr><td colspan="5">No bookings yet.</td></tr>'}</table></div>`,
+ Properties:`<button onclick="edit()">Add property</button><div class="grid">${P.map(p=>`<div class="card">${pic(p.photos[0])}<h3>${E(p.name)}</h3>${money(p.price)}, ${p.active?'Active':'Hidden'}<br><button onclick="edit('${p.id}')">Edit</button></div>`).join('')}</div>`,
+ Appearance:`<form class="card" onsubmit="look(event)">${[['name','Business name'],['tag','Tagline'],['phone','Phone'],['wa1','WhatsApp 1'],['wa2','WhatsApp 2'],['font','Heading font']].map(x=>field(x[0],x[1],S[x[0]])).join('')}${field('email','Email',S.email,'email','')}${field('gold','Accent colour',S.gold,'color')}${field('dark','Header colour',S.dark,'color')}${area('intro','Intro text',S.intro)}${area('offer','Special offer (blank hides it)',S.offer)}${area('about','About us',S.about)}${field('heroFile','Main photo','','file','accept="image/*"')}${field('logoFile','Logo','','file','accept="image/*"')}<button>Publish changes</button></form>`};
+ $('#app').innerHTML=`<div class="side"><b style="color:var(--g)">${E(S.name)} admin</b>${Object.keys(body).map(t=>`<button onclick="tab='${t}';render()">${t}</button>`).join('')}<a href="#">View website</a><button onclick="logout()">Log out</button></div><section><h2>${tab}</h2>${body[tab]}</section>`}
+async function login(e){e.preventDefault();try{if(sb){ok(await sb.auth.signInWithPassword(Object.fromEntries(new FormData(e.target))));if(!ok(await sb.rpc('is_admin')))throw Error('This account is not an admin.')}admin=true;await load();render()}catch(x){alert(x.message)}}
+async function logout(){await sb?.auth.signOut();admin=false;location.hash='';await load();render()}
+async function act(fn){try{await fn();await load();render()}catch(x){alert(x.message);await load();render()}}
+function upd(id,k,v){act(async()=>{const b={...B.find(x=>x.id==id),[k]:v};
+ if(!sb&&['Confirmed','Checked In'].includes(b.status)&&B.some(o=>o.id!=id&&o.property_id==b.property_id&&['Confirmed','Checked In'].includes(o.status)&&o.check_in<b.check_out&&o.check_out>b.check_in))throw Error('These dates overlap a confirmed booking.');
+ await save('bookings',b)})}
+function edit(id){const p=P.find(x=>x.id==id)||{photos:[],beds:1,baths:1,guests:2,active:true};
+ open_(`<h2>${id?'Edit':'Add'} property</h2><form onsubmit="keep(event,'${id||''}')">${field('name','Name',p.name)}${field('location','Area',p.location)}${['price','beds','baths','guests'].map(k=>field(k,k=='price'?'Price per night':k,p[k],'number','min="0" required')).join('')}${field('label','Label (e.g. Popular)',p.label,'text','')}${area('description','Description',p.description)}${area('amenities','Amenities',p.amenities)}<label>Status<select name="active"><option value="1">Active</option><option value="" ${p.active?'':'selected'}>Hidden</option></select></label>${field('files','Add photos','','file','accept="image/*" multiple')}<label><span><input type="checkbox" name="clear" style="width:auto"> Remove current photos (${p.photos.length})</span></label><button>Save property</button></form>`)}
+function keep(e,id){e.preventDefault();const d=new FormData(e.target),f=Object.fromEntries(d);if(f.clear&&!confirm('Remove the current photos?'))return;
+ act(async()=>{const photos=f.clear?[]:[...(P.find(x=>x.id==id)?.photos||[])];for(const x of d.getAll('files'))if(x.size)photos.push(await upload(x));delete f.files;delete f.clear;
+ await save('properties',{...f,id:id||crypto.randomUUID(),price:+f.price,beds:+f.beds,baths:+f.baths,guests:+f.guests,active:!!f.active,photos});dlg.close()})}
+function look(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),{heroFile:h,logoFile:l,...t}=f;
+ act(async()=>{const n={...S,...t};if(h.size)n.hero=await upload(h);if(l.size)n.logo=await upload(l);await save('settings',n);alert('Published.')})}
+function csv(){const c=['ref','guest','phone','email','check_in','check_out','total','paid','status'],q=v=>'"'+String(v??'').replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([[c,...B.map(b=>c.map(k=>b[k]))].map(r=>r.map(q).join()).join('\n')],{type:'text/csv'}));a.download='bookings.csv';a.click()}
+onhashchange=()=>{dlg.close();render()};
+(async()=>{try{if(sb){const {data}=await sb.auth.getSession();if(data.session)admin=ok(await sb.rpc('is_admin'))}await load();render()}catch(x){$('#app').textContent='Could not load: '+x.message}})();
+</script><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="extras.js"></script></body></html>
